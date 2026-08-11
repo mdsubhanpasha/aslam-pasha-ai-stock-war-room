@@ -6,9 +6,9 @@
 An AI-powered stock analysis tool that provides LIVE stock data and instant AI analysis for 5000+ global stocks and ETFs.
 
 ### **🚀 Live Demo**
-- **Kaggle Notebook**: [Your Kaggle Link Here]
-- **Gradio Public App**: [Your Gradio Link Here]
-
+- **Kaggle Notebook**: https://www.kaggle.com/code/mohammadsubhanpasha/aslam-pasha-ai-stock-war-room-live-stock-ai-with
+- **Gradio Public App**: [[Your Gradio Link Here]
+](https://cdeae7157227865c25.gradio.live/)
 ### **✨ Features**
 - **LIVE Data**: Real-time Price, 1Y Return, Volatility, PE Ratio, Market Cap using `yfinance`
 - **AI Q&A**: Ask "Should I buy NVDA?" "What are the risks?" 
