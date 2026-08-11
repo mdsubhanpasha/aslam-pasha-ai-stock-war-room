@@ -1,0 +1,73 @@
+import yfinance as yf
+import pandas as pd
+import numpy as np
+import gradio as gr
+from datetime import datetime
+import warnings
+warnings.filterwarnings('ignore')
+
+print("🔥 Aslam Pasha AI Stock War Room v5")
+print("Built by: Mohammad Subhan Pasha")
+print("Dedicated to: Aslam Pasha")
+
+def get_stock_data(ticker):
+    try:
+        stock = yf.Ticker(ticker)
+        hist = stock.history(period="1y", timeout=10)
+        info = stock.info
+        if hist.empty or len(hist) < 10:
+            return None, {"Error": f"Ticker '{ticker}' not found or no data"}, ""
+
+        returns = np.log(hist['Close'] / hist['Close'].shift(1))
+        metrics = {
+            "Current Price": f"${hist['Close'].iloc[-1]:.2f}",
+            "1Y Return": f"{(hist['Close'].iloc[-1]/hist['Close'].iloc[0]-1)*100:.2f}%",
+            "Volatility": f"{returns.std()*np.sqrt(252)*100:.2f}%",
+            "Market Cap": f"${info.get('marketCap',0)/1e9:.2f}B" if info.get('marketCap') else "N/A",
+            "PE Ratio": str(round(info.get('trailingPE',0),2)) if info.get('trailingPE') else "N/A",
+            "Sector": info.get('sector', 'N/A')
+        }
+        summary = info.get('longBusinessSummary', 'No summary')[:350]
+        return hist, metrics, summary
+    except Exception as e:
+        return None, {"Error": f"Failed to fetch: {str(e)[:50]}"}, ""
+
+def ask_stock(ticker, question):
+    ticker = ticker.upper().strip()
+    hist, metrics, summary = get_stock_data(ticker)
+
+    if "Error" in metrics:
+        return f"❌ {metrics['Error']}\n\n**Try these:** AAPL, TSLA, NVDA, MSFT, VTI, SPY"
+
+    q = question.lower()
+    if "buy" in q:
+        answer = f"Based on {metrics['1Y Return']} 1Y return and {metrics['Volatility']} volatility. Do your own research. Not financial advice."
+    elif "risk" in q:
+        answer = f"Key risks: 1. Volatility {metrics['Volatility']} 2. Sector {metrics['Sector']} 3. PE {metrics['PE Ratio']}"
+    else:
+        answer = f"{summary[:250]}..."
+
+    return f"""**🔥 Aslam Pasha AI Stock War Room**
+**Built by Mohammad Subhan Pasha | Dedicated to Aslam Pasha**
+
+**📊 Live Data for {ticker} - {datetime.now().strftime("%Y-%m-%d %H:%M IST")}:**
+{pd.DataFrame([metrics]).T.to_markdown(headers=['Metric', 'Value'])}
+
+**🤖 AI Analysis:**
+{answer}
+
+**💬 Your Question:** {question}
+"""
+
+iface = gr.Interface(
+    fn=ask_stock,
+    inputs=[
+        gr.Textbox(label="📈 Stock Ticker", placeholder="AAPL"),
+        gr.Textbox(label="❓ Ask Anything", placeholder="Should I buy?")
+    ],
+    outputs=gr.Markdown(),
+    title="🔥 Aslam Pasha AI Stock War Room",
+    description="Built by **Mohammad Subhan Pasha** | Dedicated to my brother **Aslam Pasha** | LIVE Stock Data + AI Analysis",
+    examples=[["AAPL", "What is this company about?"], ["NVDA", "What are the main risks?"]]
+)
+iface.launch(share=True, debug=False)
